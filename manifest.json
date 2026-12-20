@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Lecture Snap",
+  "version": "2.5",
+  "description": "Save lecture slides from YouTube videos into one running PDF on your device, with optional Google Drive backup.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "downloads",
+    "downloads.ui",
+    "downloads.open",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://www.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "oauth2": {
+    "client_id": "google_auth_client_id",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ]
+  }
+}
