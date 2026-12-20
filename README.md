@@ -137,6 +137,3 @@ The images are removed from storage only after the PDF has been confirmed saved 
 | View PDF is greyed out | No saved file was found yet. Snap once, then reopen the popup. |
 | Drive upload failed | Reconnect Drive in the popup and check that your OAuth client ID is set. Your images are kept, so retry **Finish PDF**. |
 
-## License
-
-No license file is included yet. Add one (for example MIT) before sharing publicly.
