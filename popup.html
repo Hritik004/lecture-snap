@@ -16,6 +16,12 @@
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .actions .full { grid-column: 1 / -1; }
   .actions button { line-height: 1.25; }
+  .toggle { display: flex; justify-content: space-between; align-items: center; color: var(--text); cursor: pointer; }
+  .toggle input { appearance: none; width: 34px; height: 20px; margin: 0; padding: 0; border-radius: 999px; background: var(--line); border: 0; position: relative; cursor: pointer; }
+  .toggle input::before { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .toggle input:checked { background: var(--accent); }
+  .toggle input:checked::before { left: 16px; }
+  .toggle input:disabled { opacity: .5; cursor: default; }
   [hidden] { display: none !important; }
   .confirm { display: grid; gap: 8px; border: 1px solid #ef4444; border-radius: 9px; padding: 10px; }
   .confirm strong { color: #ef4444; }
@@ -26,6 +32,8 @@
   <label for="docs">Current PDF</label>
   <select id="docs"></select>
   <div id="count" aria-live="polite"></div>
+  <label class="toggle">Sync to disk <input id="to-disk" type="checkbox" role="switch"></label>
+  <label class="toggle">Sync to Google Drive <input id="to-drive" type="checkbox" role="switch"></label>
   <div class="actions">
     <button id="view" class="primary full">View PDF</button>
     <button id="undo">Remove last screenshot</button>
@@ -47,6 +55,14 @@
   <div class="row"><input id="name" placeholder="e.g. Gen AI"><button id="create">Create</button></div>
 </section>
 <button id="drive">Connect Google Drive (optional)</button>
+<div id="drive-confirm" class="confirm" role="alertdialog" aria-labelledby="drive-confirm-title" hidden>
+  <strong id="drive-confirm-title">Disconnect Google Drive?</strong>
+  <div>Do you want to discontinue syncing to Google Drive? New updates will stay on this device only. Files already uploaded to Drive are not removed.</div>
+  <div class="actions">
+    <button id="drive-confirm-cancel">Keep connected</button>
+    <button id="drive-confirm-ok" style="background:#ef4444;border-color:#ef4444;color:#fff">Disconnect</button>
+  </div>
+</div>
 <button id="reopen">Reopen a finished PDF</button>
 <input id="file" type="file" accept="application/pdf" hidden>
 <div id="status" aria-live="polite"></div>

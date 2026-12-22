@@ -6,7 +6,7 @@
 
 <p align="center">
   Snap lecture slides from YouTube videos straight into one running PDF.<br>
-  Saved on your device, with optional Google Drive backup.
+  Saved on your device, in Google Drive, or both.
 </p>
 
 <p align="center">
@@ -31,11 +31,13 @@ When you're done, press **Finish PDF**. You get a single, ordered PDF of your no
 - **Full-resolution frames**: no downscaling, saved as high-quality JPEG (97%).
 - **Captions on every page**: the video title and `HH:MM:SS` timestamp are printed under each slide, so you can find the moment again.
 - **Multiple PDFs**: keep separate notebooks for different courses and switch between them from the popup.
-- **Autosave**: the PDF on disk is rewritten after every snap, so nothing is lost if the browser closes.
+- **Autosave**: the PDF is updated after every snap, on disk, in Drive or both.
+- **Sync switches for each PDF**: turn **Sync to disk** and **Sync to Google Drive** on or off separately. Both are on by default.
 - **Undo**: remove the last screenshot if you captured the wrong frame.
 - **Reopen finished PDFs**: load a PDF made by Lecture Snap and keep adding pages to it.
-- **Optional Google Drive backup**: sync each PDF to a `YouTube_Lecture_Snaps` folder in your Drive.
-- **Safe deletion**: two-step confirmation, and unfinished screenshots require typing the name to confirm. Deleting a name never removes a PDF already saved on your device.
+- **Clean finish**: finishing removes that PDF's screenshots and download history entries from the browser.
+- **Optional Google Drive sync**: PDFs go to a `YouTube_Lecture_Snaps` folder in your Drive. Drive-only PDFs can be viewed from the popup.
+- **Safe deletion**: two-step confirmation, and unfinished screenshots require typing the name to confirm. Deleting a name never removes a PDF already saved on your device or in Drive.
 - **Light and dark popup** that follows your system theme.
 - **Zero dependencies**: plain JavaScript with a small built-in PDF writer. No build step.
 
@@ -55,29 +57,49 @@ Lecture Snap is not on the Chrome Web Store, so you load it as an unpacked exten
 2. Open a YouTube lecture and play it.
 3. Press **◉ Snap** or **Alt+S** whenever a slide you want appears. A short toast confirms it, such as `✓ Gen AI: 7`.
 4. Open the popup to check progress:
-   - **View PDF** opens the latest saved file.
+   - **View PDF** opens the saved file, or the Drive copy (see [Sync options](#sync-options)).
    - **Remove last screenshot** undoes the previous snap.
-   - **Finish PDF** writes the final file and clears the stored images.
-5. Find your files in your browser's download folder under `YouTube_Lecture_Snaps/<name>.pdf`.
+   - **Finish PDF** writes the final PDF to every place that is switched on, then clears it from the browser.
+5. Find your files in `YouTube_Lecture_Snaps/<name>.pdf`, under your browser's download folder or in your Drive.
 
-To add more pages to a finished PDF, click **Reopen a finished PDF** and pick the file. Lecture Snap reads the pages back out and lets you keep snapping. This only works on PDFs created by Lecture Snap, not on edited ones.
+To add more pages to a finished PDF, click **Reopen a finished PDF** and pick the file. Snaps are rejected until you do. This only works on unedited PDFs created by Lecture Snap. For a PDF in Drive, download it first.
+
+> **Warning:** Pick the newest copy. If you turned disk sync off, the file on your disk is older than the one in Drive. Reopening the old file and snapping would replace the Drive PDF without the newer pages.
 
 > **Tip:** If a snap fails with "Snap failed. Reload the page", refresh the YouTube tab. This usually happens right after installing or updating the extension.
 
-## Google Drive backup (optional)
+## Sync options
 
-Drive sync is off by default. Click **Connect Google Drive (optional)** in the popup to sign in. After that, every update to your PDF is uploaded in the background, so snapping never waits on the network. Click the button again to disconnect.
+Each PDF has two switches in the popup. Both are on by default.
+
+| Disk | Drive | After each snap | View PDF opens |
+| --- | --- | --- | --- |
+| On | On | Both copies are updated | The disk file, or the Drive copy if there is no local file to open |
+| On | Off | Only the disk file is updated | The disk file |
+| Off | On | Only the Drive copy is updated | The Drive copy |
+| Off | Off | Pages stay in the browser only | An older disk file, if there is one |
+
+- A change applies from the next snap, removal or finish. It does not delete or upload anything by itself.
+- To keep a new PDF off your disk, turn **Sync to disk** off before the first snap.
+- If you delete the disk file while disk sync is off, it is not recreated. Turn disk sync on again and the next snap writes all the pages.
+- **Finish PDF** needs at least one place to save to. The switches are locked once a PDF is finished.
+
+## Google Drive sync (optional)
+
+The Drive switch is on by default, but **nothing is uploaded until you connect your account**. Click **Connect Google Drive (optional)** in the popup to sign in. Uploads then happen in the background, so snapping never waits on the network. Click the button again to disconnect.
+
+> **Note:** While Drive is not connected, **Finish PDF** saves to disk only and then clears the screenshots. Connect first if you want a Drive copy.
 
 The extension uses the narrow `drive.file` scope, so it can only see files and folders it created itself. It cannot read the rest of your Drive.
 
 ### Setting up your own OAuth client
 
-The `manifest.json` ships with a placeholder client ID. To use Drive sync you must supply your own:
+To use Drive sync with your own copy of the extension, supply your own client ID:
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Drive API**.
 2. Configure the OAuth consent screen and add the scope `https://www.googleapis.com/auth/drive.file`.
 3. Create an **OAuth client ID** of type **Chrome extension**, using your extension's ID from `chrome://extensions`.
-4. Replace `google_auth_client_id` in `manifest.json` with your client ID:
+4. Replace the `client_id` value in `manifest.json` with your client ID:
 
    ```json
    "oauth2": {
@@ -93,11 +115,11 @@ Local saving works without any of this.
 
 | Permission | Why it's needed |
 | --- | --- |
-| `storage`, `unlimitedStorage` | Hold screenshots until you finish a PDF. Slides at full resolution add up quickly. |
-| `downloads`, `downloads.open`, `downloads.ui` | Save the PDF to disk, open it from the popup, and hide the download bubble so it doesn't cover the video. |
+| `storage`, `unlimitedStorage` | Hold screenshots and sync settings. Slides at full resolution add up quickly. |
+| `downloads`, `downloads.open`, `downloads.ui` | Save the PDF to disk, open it from the popup, hide the download bubble, and clear download history entries on finish. |
 | `identity` | Google sign-in for the optional Drive backup. |
 | `https://www.youtube.com/*` | Add the Snap button and read frames from the video. |
-| `https://www.googleapis.com/*` | Upload to Google Drive when enabled. |
+| `https://www.googleapis.com/*` | Upload to Google Drive and find the Drive copy to view. |
 
 ## Privacy
 
@@ -111,12 +133,12 @@ Local saving works without any of this.
 | --- | --- |
 | `manifest.json` | Manifest V3 configuration, permissions and OAuth settings. |
 | `content.js` | Injected into YouTube. Draws the Snap button, handles Alt+S, picks the largest video, and renders the frame plus caption onto a canvas. |
-| `background.js` | Service worker. Stores screenshots in `chrome.storage.local`, builds the PDF (one JPEG per page), saves it with the Downloads API, and uploads to Drive. Requests are queued so rapid snaps never collide. |
-| `popup.html` / `popup.js` | The popup UI: choose, create, view, finish and delete PDFs. |
+| `background.js` | Service worker. Stores screenshots, builds the PDF (one JPEG per page), saves it to disk and Drive as switched, and clears finished PDFs. Requests are queued so rapid snaps never collide. |
+| `popup.html` / `popup.js` | The popup UI: choose, create, view, finish and delete PDFs, and set the sync switches. |
 | `reopen.js` | Parses a Lecture Snap PDF and restores its pages so you can continue. |
 | `icon16.png`, `icon48.png`, `icon128.png` | Extension icons. |
 
-The images are removed from storage only after the PDF has been confirmed saved to disk (and uploaded to Drive, if enabled), so a failed save never costs you your work.
+Screenshots are removed only after the PDF is confirmed saved to every place that is switched on, so a failed save keeps your work. If the browser closes during cleanup, it completes the next time the extension runs. Cleanup covers what the extension stores, not Chrome's internal memory or disk caches.
 
 ## Limitations
 
@@ -134,6 +156,7 @@ The images are removed from storage only after the PDF has been confirmed saved 
 | "Snap failed. Reload the page" | Refresh the tab, which reconnects the page to the extension. |
 | "Finished: reopen it first" | That PDF was finished. Use **Reopen a finished PDF** or create a new one. |
 | "PDF not saved. Images kept." | Close the PDF if it's open in a viewer, then try **Finish PDF** again. |
-| View PDF is greyed out | No saved file was found yet. Snap once, then reopen the popup. |
-| Drive upload failed | Reconnect Drive in the popup and check that your OAuth client ID is set. Your images are kept, so retry **Finish PDF**. |
-
+| View PDF is greyed out | There is no saved file to open and Drive is not connected. |
+| "Not in Drive yet" | Nothing has been uploaded for this PDF. Snap once, then try again. |
+| "Turn on Disk or Drive sync first" | Turn a switch on. For Drive, connect your account too. |
+| Drive upload failed | Reconnect Drive in the popup and check the OAuth client ID. If it happened during **Finish PDF**, your images are kept, so retry. |

@@ -42,7 +42,7 @@
     "128": "icon128.png"
   },
   "oauth2": {
-    "client_id": "google_auth_client_id",
+    "client_id": "google_client_id",
     "scopes": [
       "https://www.googleapis.com/auth/drive.file"
     ]
