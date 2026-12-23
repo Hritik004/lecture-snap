@@ -17,6 +17,8 @@ async function send(msg) {
     : `${res.count} screenshot(s)` + (res.wantsDrive && !connected ? '. Drive is not connected: nothing uploads there yet'
       : res.disk || res.drive ? '' : '. Sync is off: kept in the browser only');
   for (const id of ['undo', 'finish', 'to-disk', 'to-drive']) $(id).disabled = res.finished;
+  fromDrive = res.finished && res.wantsDrive && !res.disk;
+  $('reopen').textContent = fromDrive ? `Reopen "${res.name}" from Google Drive` : 'Reopen a finished PDF';
 }
 $('docs').onchange = () => send({ type: 'select', name: $('docs').value });
 $('create').onclick = () => { send({ type: 'select', name: $('name').value }); $('name').value = ''; };
@@ -50,7 +52,16 @@ $('drive').onclick = () => {
 };
 $('drive-confirm-cancel').onclick = () => { $('drive-confirm').hidden = true; $('drive').hidden = false; };
 $('drive-confirm-ok').onclick = () => { $('drive').hidden = false; send({ type: 'drive', on: false }); };
-$('reopen').onclick = () => $('file').click();
+// A finished drive-only PDF reopens straight from Drive; others are picked from disk
+let fromDrive = false;
+$('reopen').onclick = async () => {
+  if (!fromDrive) return $('file').click();
+  $('reopen').disabled = true;
+  $('status').textContent = 'Reopening from Google Drive…';
+  const error = await send({ type: 'reopen-drive' });
+  $('status').textContent = error ? '' : 'Reopened. Keep snapping.';
+  $('reopen').disabled = false;
+};
 // Look the file up beforehand, so opening happens directly on the click
 // Drive-only PDFs (or ones with no local file to open) are viewed in Google Drive
 let pdfId;

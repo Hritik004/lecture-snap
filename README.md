@@ -35,6 +35,8 @@ When you're done, press **Finish PDF**. You get a single, ordered PDF of your no
 - **Sync switches for each PDF**: turn **Sync to disk** and **Sync to Google Drive** on or off separately. Both are on by default.
 - **Undo**: remove the last screenshot if you captured the wrong frame.
 - **Reopen finished PDFs**: load a PDF made by Lecture Snap and keep adding pages to it.
+- **Reopen from Drive**: a finished drive-only PDF reopens straight from Google Drive, with no download.
+- **Stays out of the way**: the Snap button shows and hides with YouTube's own controls. **Alt+S** works either way.
 - **Clean finish**: finishing removes that PDF's screenshots and download history entries from the browser.
 - **Optional Google Drive sync**: PDFs go to a `YouTube_Lecture_Snaps` folder in your Drive. Drive-only PDFs can be viewed from the popup.
 - **Safe deletion**: two-step confirmation, and unfinished screenshots require typing the name to confirm. Deleting a name never removes a PDF already saved on your device or in Drive.
@@ -62,9 +64,12 @@ Lecture Snap is not on the Chrome Web Store, so you load it as an unpacked exten
    - **Finish PDF** writes the final PDF to every place that is switched on, then clears it from the browser.
 5. Find your files in `YouTube_Lecture_Snaps/<name>.pdf`, under your browser's download folder or in your Drive.
 
-To add more pages to a finished PDF, click **Reopen a finished PDF** and pick the file. Snaps are rejected until you do. This only works on unedited PDFs created by Lecture Snap. For a PDF in Drive, download it first.
+To add more pages to a finished PDF, select it in the popup. Snaps are rejected until you reopen it.
 
-> **Warning:** Pick the newest copy. If you turned disk sync off, the file on your disk is older than the one in Drive. Reopening the old file and snapping would replace the Drive PDF without the newer pages.
+- **Drive-only PDF:** click **Reopen "name" from Google Drive**. Nothing needs downloading.
+- **Any other PDF:** click **Reopen a finished PDF** and pick the file from your disk.
+
+This only works on unedited PDFs created by Lecture Snap.
 
 > **Tip:** If a snap fails with "Snap failed. Reload the page", refresh the YouTube tab. This usually happens right after installing or updating the extension.
 

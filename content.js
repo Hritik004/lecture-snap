@@ -6,22 +6,25 @@ btn.textContent = '◉ Snap';
 ['click', 'mousedown', 'mouseup', 'dblclick', 'pointerdown', 'pointerup'].forEach(type =>
   btn.addEventListener(type, e => { e.stopPropagation(); if (type === 'click') snap(); }));
 
-// Keep the button on the video's top-right corner, in any view
-function place() {
-  const fs = document.fullscreenElement;
-  const video = findVideo();
-  const host = fs || document.documentElement;
-  const r = video?.getBoundingClientRect();
-  if (!r || r.width < 300 || r.bottom < 80 || ['VIDEO', 'IFRAME'].includes(host.tagName) || !host.contains(video)) return btn.remove();
-  if (btn.parentNode !== host) host.appendChild(btn);
-  btn.style.top = `${Math.max(r.top, 0) + 60}px`;
-  btn.style.right = `${Math.max(document.documentElement.clientWidth - r.right, 0) + 16}px`;
+// YouTube puts "ytp-autohide" on the player while the title and progress bar are hidden
+let player, flashing;
+const observer = new MutationObserver(showWithControls);
+function showWithControls() {
+  // stays while the pointer is on it, or while it is showing the result of a snap
+  const visible = !player?.classList.contains('ytp-autohide') || btn.matches(':hover') || flashing;
+  btn.style.visibility = visible ? 'visible' : 'hidden';
 }
-setInterval(place, 500);
-['scroll', 'resize'].forEach(type => addEventListener(type, place, { passive: true }));
+btn.addEventListener('mouseleave', () => setTimeout(showWithControls, 100));
+
 // Keep the button at the top-right corner of the video, in any view
 function place() {
   const video = findVideo(), fs = document.fullscreenElement;
+  const current = video?.closest('.html5-video-player');
+  if (current !== player) {
+    player = current;
+    observer.disconnect();
+    if (player) observer.observe(player, { attributes: true, attributeFilter: ['class'] });
+  }
   const r = video?.getBoundingClientRect();
   const hidden = !r || r.bottom < 100 || r.top > innerHeight - 100 ||
     (fs && (['VIDEO', 'IFRAME'].includes(fs.tagName) || !fs.contains(video)));
@@ -30,6 +33,7 @@ function place() {
   if (btn.parentNode !== parent) parent.appendChild(btn);
   btn.style.top = `${Math.max(r.top + 56, 8)}px`;
   btn.style.right = `${Math.max(document.documentElement.clientWidth - r.right + 12, 8)}px`;
+  showWithControls();
 }
 setInterval(place, 500);
 addEventListener('scroll', place, true);
@@ -84,5 +88,7 @@ function compose(source, sx, sy, sw, sh, caption) {
 
 function flash(text) {
   btn.textContent = text;
-  setTimeout(() => (btn.textContent = '◉ Snap'), 1500);
+  clearTimeout(flashing);
+  flashing = setTimeout(() => { flashing = 0; btn.textContent = '◉ Snap'; showWithControls(); }, 1500);
+  showWithControls();
 }

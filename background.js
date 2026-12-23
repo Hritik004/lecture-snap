@@ -89,7 +89,7 @@ async function drive(url, opts = {}, retry = true) {
     return drive(url, opts, false);
   }
   if (!res.ok) throw new Error(`Drive ${res.status}`);
-  return res.json();
+  return opts.raw ? res.arrayBuffer() : res.json();
 }
 
 const find = async q => (await drive('https://www.googleapis.com/drive/v3/files?fields=files(id)&q=' +
@@ -97,13 +97,37 @@ const find = async q => (await drive('https://www.googleapis.com/drive/v3/files?
 
 const findFolder = () => find(`name='${FOLDER}' and mimeType='application/vnd.google-apps.folder'`);
 
-// Opens the Drive copy of a PDF in a new tab, after any upload still in progress
-async function viewInDrive(name) {
+// The Drive file for a PDF, looked up after any upload still in progress
+async function findInDrive(name) {
   await driveQueue.catch(() => {});
   const folder = await findFolder();
-  const file = folder && await find(`name='${name}.pdf' and '${folder}' in parents`);
+  return folder && find(`name='${name}.pdf' and '${folder}' in parents`);
+}
+
+async function viewInDrive(name) {
+  const file = await findInDrive(name);
   if (!file) throw new Error('Not in Drive yet. Snap once, then try again');
   await chrome.tabs.create({ url: `https://drive.google.com/file/d/${file}/view` });
+}
+
+// Downloads a finished PDF from Drive and restores its pages, so snapping can continue
+async function reopenFromDrive(name, finished) {
+  const file = await findInDrive(name);
+  if (!file) throw new Error(`"${name}.pdf" was not found in Drive`);
+  const bytes = new Uint8Array(await drive(`https://www.googleapis.com/drive/v3/files/${file}?alt=media`, { raw: true }));
+  let pdf = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) pdf += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+
+  // reads the JPEG pages back out, the same way reopen.js does for a file from disk
+  const header = /\/Subtype \/Image \/Width (\d+) \/Height (\d+)[^>]*\/Length (\d+)>>\nstream\n/g;
+  const shots = {}, start = Date.now();
+  let m, i = 0;
+  while ((m = header.exec(pdf))) {
+    shots[`shot|${name}|${start + i++}`] = { data: btoa(pdf.substr(header.lastIndex, +m[3])), w: +m[1], h: +m[2] };
+    header.lastIndex += +m[3];
+  }
+  if (!i) throw new Error('The Drive file is not an unedited Lecture Snap PDF');
+  await chrome.storage.local.set({ ...shots, finished: finished.filter(d => d !== name) });
 }
 
 // Finds or creates the Drive folder, then creates or replaces <name>.pdf inside it
@@ -205,6 +229,9 @@ async function handle(msg, sender) {
     await chrome.storage.local.set({ sync: { ...all.sync, [active]: { ...all.sync?.[active], ...choice } } });
   } else if (msg.type === 'view') {
     await viewInDrive(active);
+  } else if (msg.type === 'reopen-drive' && finished.includes(active)) {
+    if (!all.driveOn) throw new Error('Connect Google Drive first');
+    await reopenFromDrive(active, finished);
   } else if (msg.type === 'finish') {
     await finish();
   } else if (msg.type === 'delete') {
